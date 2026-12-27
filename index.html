@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MedHub AI — All-in-one local MBBS study hub with AI medical tutor, interactive human anatomy diagrams, curated resources, flashcards, MCQs, mnemonics, and study timer." />
+  <meta name="theme-color" content="#0D5C63" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem('medhub-color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>MedHub AI — MBBS Study Hub & Interactive Anatomy Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D5C63'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4v20M4 14h20" />
+            <circle cx="14" cy="14" r="10.5" stroke-opacity="0.4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">MedHub AI</span>
+          <span class="brand-sub">MBBS Study Atlas</span>
+        </div>
+        <button type="button" class="icon-btn mobile-close-nav" id="closeNavBtn" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" aria-label="Study sections">
+        <span class="nav-group-label">Study Workspace</span>
+        <button type="button" class="nav-item active" data-view="home" id="nav-home">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="tutor" id="nav-tutor">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>AI Medical Tutor</span>
+          <span class="nav-badge" id="aiStatusDot" title="AI mode">Offline+</span>
+        </button>
+        <button type="button" class="nav-item" data-view="anatomy" id="nav-anatomy">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.4 5.4 0 0 1 7.5 3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0 1 16.5 3 5.4 5.4 0 0 1 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>
+          <span>Anatomy Atlas</span>
+          <span class="nav-count">7</span>
+        </button>
+        <button type="button" class="nav-item" data-view="resources" id="nav-resources">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Resources & Vault</span>
+        </button>
+
+        <span class="nav-group-label">Active Recall</span>
+        <button type="button" class="nav-item" data-view="flashcards" id="nav-flashcards">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+          <span>Flashcards</span>
+        </button>
+        <button type="button" class="nav-item" data-view="quiz" id="nav-quiz">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+          <span>MCQ & Viva Quiz</span>
+        </button>
+        <button type="button" class="nav-item" data-view="mnemonics" id="nav-mnemonics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"/></svg>
+          <span>Rapid Revision</span>
+        </button>
+        <button type="button" class="nav-item" data-view="planner" id="nav-planner">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Timer & Syllabus</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="study-goal-card">
+          <div class="goal-head">
+            <span>Today's Focus</span>
+            <strong id="sidebarGoalLabel">0 / 120m</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="Daily study goal" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" id="sidebarGoalTrack">
+            <div class="progress-fill" id="sidebarGoalFill" style="width: 0%"></div>
+          </div>
+        </div>
+        <button type="button" class="nav-item footer-btn" id="openSettingsBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings & AI Key</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Main Area -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="openNavBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Search anatomy, resources, flashcards, and mnemonics">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span class="search-placeholder">Search organs, drugs, mnemonics, resources…</span>
+            <kbd class="kbd-hint">⌘K</kbd>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="chip-btn" id="quickTimerBtn" title="Open study timer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="mono" id="topbarTimerText">25:00</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- HOME / DASHBOARD -->
+        <section class="view active" id="view-home" aria-labelledby="home-heading">
+          <div class="hero-band">
+            <div class="hero-copy">
+              <p class="eyebrow">MBBS Integrated Study Workspace</p>
+              <h1 id="home-heading" class="display-title">One quiet atlas for anatomy, AI tutoring, and exam recall.</h1>
+              <p class="hero-desc">Ask clinical doubts in ChatGPT/Gemini style, explore 7 detailed interactive human anatomy plates, keep every MBBS resource organized, and drill flashcards or MCQs offline.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-jump="tutor">Ask AI Tutor</button>
+                <button type="button" class="btn btn-secondary" data-jump="anatomy">Explore Anatomy Atlas</button>
+              </div>
+            </div>
+            <div class="hero-plate-preview" role="button" tabindex="0" data-jump="anatomy" aria-label="Open interactive Heart Anatomy plate">
+              <img src="assets/heart.jpg" alt="Anterior coronal cutaway illustration of the human heart" />
+              <div class="preview-caption">
+                <span>Plate 01 · Cardiovascular</span>
+                <strong>Human Heart Cutaway →</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-strip" aria-label="Study progress summary">
+            <article class="metric-tile">
+              <span class="metric-label">Anatomy Plates</span>
+              <strong class="metric-value">7</strong>
+              <span class="metric-sub" id="homeAnatomyMeta">80+ labeled structures</span>
+            </article>
+            <article class="metric-tile">
+              <span class="metric-label">Cards Mastered</span>
+              <strong class="metric-value" id="metricCards">0 / 24</strong>
+              <span class="metric-sub">Spaced repetition tracker</span>
+            </article>
+            <article class="metric-tile">
+              <span class="metric-label">Quiz Accuracy</span>
+              <strong class="metric-value" id="metricQuiz">—</strong>
+              <span class="metric-sub" id="metricQuizSub">Start an MCQ drill</span>
+            </article>
+            <article class="metric-tile">
+              <span class="metric-label">Today's Study</span>
+              <strong class="metric-value" id="metricMinutes">0 min</strong>
+              <span class="metric-sub">Goal: 120 min focused</span>
+            </article>
+          </div>
+
+          <div class="home-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Quick Access Modules</h2>
+                <span class="panel-note">Everything saved in your browser</span>
+              </div>
+              <div class="module-list">
+                <button type="button" class="module-row" data-jump="tutor">
+                  <span class="module-icon tone-teal">AI</span>
+                  <span class="module-meta">
+                    <strong>AI Medical Tutor</strong>
+                    <small>Ask doubts, get viva questions, differentials & mnemonics. Connect Gemini API for live AI.</small>
+                  </span>
+                  <span class="row-arrow">→</span>
+                </button>
+                <button type="button" class="module-row" data-jump="anatomy">
+                  <span class="module-icon tone-crimson">An</span>
+                  <span class="module-meta">
+                    <strong>Interactive Anatomy Diagrams</strong>
+                    <small>Heart, Brain, Lungs, Kidney, GI Tract, Skull & Brachial Plexus with Spotter Quiz mode.</small>
+                  </span>
+                  <span class="row-arrow">→</span>
+                </button>
+                <button type="button" class="module-row" data-jump="resources">
+                  <span class="module-icon tone-amber">Rx</span>
+                  <span class="module-meta">
+                    <strong>All-in-One Resource Hub & Personal Vault</strong>
+                    <small>Curated free MBBS links by year + add your own PDFs, videos & study notes.</small>
+                  </span>
+                  <span class="row-arrow">→</span>
+                </button>
+                <button type="button" class="module-row" data-jump="mnemonics">
+                  <span class="module-icon tone-slate">Mn</span>
+                  <span class="module-meta">
+                    <strong>High-Yield Mnemonics & Rapid Revision</strong>
+                    <small>Fast exam memory hooks for nerves, murmurs, drugs, bugs & milestones.</small>
+                  </span>
+                  <span class="row-arrow">→</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel pearl-panel">
+              <div class="panel-header">
+                <h2>High-Yield Pearl of the Moment</h2>
+                <button type="button" class="text-btn" id="nextPearlBtn">Next pearl</button>
+              </div>
+              <div class="pearl-body" id="homePearlBox"></div>
+              <div class="divider"></div>
+              <div class="mini-ask">
+                <label for="homeQuickAsk" class="sr-only">Ask the AI Tutor a quick question</label>
+                <input type="text" id="homeQuickAsk" placeholder="Quick ask: e.g. Erb's palsy or Tetralogy of Fallot…" />
+                <button type="button" class="btn btn-primary btn-sm" id="homeQuickAskBtn">Ask</button>
+              </div>
+              <p class="disclaimer-line">Educational study tool only — always verify clinical decisions against standard textbooks and supervising faculty.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI MEDICAL TUTOR -->
+        <section class="view" id="view-tutor" aria-labelledby="tutor-heading">
+          <div class="tutor-layout">
+            <aside class="tutor-sidebar" aria-label="Chat history">
+              <button type="button" class="btn btn-primary btn-block" id="newChatBtn">+ New Study Chat</button>
+              <div class="ai-mode-card" id="aiEngineCard">
+                <div class="ai-engine-row">
+                  <span class="status-dot" id="aiEngineDot"></span>
+                  <strong id="aiEngineTitle">Offline MBBS Engine</strong>
+                </div>
+                <p id="aiEngineDesc">Instant structured answers for core topics. Add a free Gemini API key in Settings for live ChatGPT/Gemini-style replies on any question.</p>
+                <button type="button" class="text-btn" id="tutorOpenKeyBtn">Configure Gemini Key →</button>
+              </div>
+              <div class="thread-list" id="threadList"></div>
+            </aside>
+
+            <div class="tutor-main">
+              <header class="tutor-header">
+                <div>
+                  <h1 id="tutor-heading" class="view-title">AI Medical Tutor</h1>
+                  <p class="view-sub" id="tutorSubtitle">Structured MBBS explanations, viva drills, MCQs & mnemonics</p>
+                </div>
+                <div class="mode-pills" role="radiogroup" aria-label="AI response style">
+                  <button type="button" class="mode-pill active" data-aimode="explain">Explain</button>
+                  <button type="button" class="mode-pill" data-aimode="viva">Viva Q&amp;A</button>
+                  <button type="button" class="mode-pill" data-aimode="clinical">Clinical Case</button>
+                  <button type="button" class="mode-pill" data-aimode="mnemonic">Mnemonic</button>
+                  <button type="button" class="mode-pill" data-aimode="mcq">Make MCQ</button>
+                </div>
+              </header>
+
+              <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="AI Tutor conversation"></div>
+
+              <div class="prompt-suggestions" id="promptSuggestions"></div>
+
+              <form class="chat-composer" id="chatForm">
+                <label for="chatInput" class="sr-only">Type your medical question</label>
+                <textarea id="chatInput" rows="1" placeholder="Ask about anatomy, physiology, pathology, pharmacology, or a clinical case…"></textarea>
+                <button type="submit" class="btn btn-primary send-btn" id="sendChatBtn" aria-label="Send message">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ANATOMY ATLAS -->
+        <section class="view" id="view-anatomy" aria-labelledby="anatomy-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="anatomy-heading" class="view-title">Interactive Human Anatomy Atlas</h1>
+              <p class="view-sub">Click numbered pins on each textbook plate for blood supply, nerve supply, relations, and clinical correlations.</p>
+            </div>
+            <div class="atlas-mode-switch" role="group" aria-label="Atlas study mode">
+              <button type="button" class="seg-btn active" id="modeLearnBtn" aria-pressed="true">Learn Mode</button>
+              <button type="button" class="seg-btn" id="modeSpotterBtn" aria-pressed="false">Spotter Quiz</button>
+              <button type="button" class="seg-btn" id="togglePinsBtn" aria-pressed="true" title="Show or hide pins on diagram">Pins On</button>
+            </div>
+          </div>
+
+          <div class="plate-tabs" id="plateTabs" role="tablist" aria-label="Anatomy plates"></div>
+
+          <div class="atlas-workspace">
+            <div class="plate-stage-card">
+              <div class="plate-toolbar">
+                <div>
+                  <span class="eyebrow-sm" id="plateSystemLabel">Cardiovascular System</span>
+                  <h2 class="plate-title" id="plateTitle">Human Heart — Coronal Cutaway</h2>
+                </div>
+                <div class="spotter-banner" id="spotterBanner" hidden>
+                  <span>Find: <strong id="spotterTarget">Superior Vena Cava</strong></span>
+                  <span class="spotter-score mono" id="spotterScore">0/0</span>
+                  <button type="button" class="text-btn" id="spotterSkipBtn">Skip</button>
+                </div>
+              </div>
+
+              <div class="plate-viewport" id="plateViewport">
+                <!-- Image plates render here -->
+                <div class="diagram-frame" id="diagramFrame">
+                  <img id="plateImage" src="assets/heart.jpg" alt="Human Heart anatomical illustration" />
+                  <div class="pin-layer" id="pinLayer"></div>
+                </div>
+                <!-- Brachial Plexus vector SVG renders here -->
+                <div class="svg-diagram-frame" id="svgDiagramFrame" hidden></div>
+              </div>
+
+              <div class="structure-chips" id="structureLegend" aria-label="Anatomical structures list"></div>
+            </div>
+
+            <aside class="inspector-card" id="structureInspector" aria-live="polite">
+              <div class="inspector-empty" id="inspectorEmpty">
+                <p>Select any pin on the diagram or choose a structure below to inspect full MBBS details.</p>
+              </div>
+              <div class="inspector-detail" id="inspectorDetail" hidden></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- RESOURCES & VAULT -->
+        <section class="view" id="view-resources" aria-labelledby="resources-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="resources-heading" class="view-title">All-in-One MBBS Resource Hub</h1>
+              <p class="view-sub">Trusted free medical websites organized by MBBS phase, plus your personal vault for notes, PDFs, and video links.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="openAddResourceBtn">+ Add Note / Link</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="resourcePhaseTabs" role="tablist" aria-label="Filter by MBBS year">
+              <button type="button" class="filter-pill active" data-phase="all">All Phases</button>
+              <button type="button" class="filter-pill" data-phase="1st Year">1st Year (Pre-Clinical)</button>
+              <button type="button" class="filter-pill" data-phase="2nd Year">2nd Year (Para-Clinical)</button>
+              <button type="button" class="filter-pill" data-phase="Clinical">3rd &amp; Final Clinical</button>
+              <button type="button" class="filter-pill" data-phase="vault">My Vault</button>
+            </div>
+            <label for="resourceSearchInput" class="sr-only">Filter resources</label>
+            <input type="search" id="resourceSearchInput" class="compact-input" placeholder="Filter subject or site…" />
+          </div>
+
+          <div class="resource-grid" id="resourceGrid"></div>
+        </section>
+
+        <!-- FLASHCARDS -->
+        <section class="view" id="view-flashcards" aria-labelledby="flashcards-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="flashcards-heading" class="view-title">High-Yield Flashcards</h1>
+              <p class="view-sub">Active recall deck across MBBS subjects. Rate each card to track mastery.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="openAddCardBtn">+ Add Flashcard</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="cardSubjectTabs"></div>
+            <span class="mono panel-note" id="cardProgressLabel">Card 1 of 24</span>
+          </div>
+
+          <div class="flashcard-stage">
+            <button type="button" class="flashcard" id="flashcardEl" aria-label="Flip flashcard">
+              <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                  <span class="card-tag" id="fcSubject">Anatomy</span>
+                  <p class="card-prompt" id="fcFront">Loading…</p>
+                  <span class="card-hint">Click or press Space to reveal answer</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <span class="card-tag tone-teal" id="fcBackTag">Answer</span>
+                  <p class="card-answer" id="fcBack"></p>
+                  <p class="card-pearl" id="fcPearl"></p>
+                </div>
+              </div>
+            </button>
+
+            <div class="flashcard-controls">
+              <button type="button" class="btn btn-ghost" id="fcPrevBtn">← Prev</button>
+              <div class="rate-group">
+                <button type="button" class="btn rate-again" data-rate="again">Again</button>
+                <button type="button" class="btn rate-good" data-rate="good">Good</button>
+                <button type="button" class="btn rate-easy" data-rate="easy">Mastered</button>
+              </div>
+              <button type="button" class="btn btn-ghost" id="fcNextBtn">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- MCQ & VIVA QUIZ -->
+        <section class="view" id="view-quiz" aria-labelledby="quiz-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="quiz-heading" class="view-title">MCQ &amp; Clinical Case Quiz</h1>
+              <p class="view-sub">NEET-PG / University exam-style clinical vignettes with concise explanations.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="restartQuizBtn">Restart Quiz</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="quizSubjectTabs"></div>
+            <span class="mono panel-note" id="quizScoreBadge">Score: 0 / 0</span>
+          </div>
+
+          <div class="quiz-card" id="quizCard"></div>
+        </section>
+
+        <!-- RAPID REVISION & MNEMONICS -->
+        <section class="view" id="view-mnemonics" aria-labelledby="mnemonics-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="mnemonics-heading" class="view-title">Rapid Revision &amp; Mnemonics</h1>
+              <p class="view-sub">Classic high-yield memory anchors and last-minute exam tables.</p>
+            </div>
+            <label for="mnemonicSearch" class="sr-only">Search mnemonics</label>
+            <input type="search" id="mnemonicSearch" class="compact-input" placeholder="Search mnemonics…" />
+          </div>
+
+          <div class="mnemonics-grid" id="mnemonicsGrid"></div>
+        </section>
+
+        <!-- STUDY TIMER & SYLLABUS -->
+        <section class="view" id="view-planner" aria-labelledby="planner-heading">
+          <div class="section-header">
+            <div>
+              <h1 id="planner-heading" class="view-title">Pomodoro Timer &amp; Syllabus Tracker</h1>
+              <p class="view-sub">Focused study blocks automatically log to your daily MBBS goal.</p>
+            </div>
+          </div>
+
+          <div class="planner-grid">
+            <div class="panel timer-panel">
+              <div class="pill-group timer-presets" role="group" aria-label="Timer duration">
+                <button type="button" class="filter-pill active" data-mins="25">25m Focus</button>
+                <button type="button" class="filter-pill" data-mins="50">50m Deep</button>
+                <button type="button" class="filter-pill" data-mins="5">5m Break</button>
+                <button type="button" class="filter-pill" data-mins="15">15m Rest</button>
+              </div>
+              <div class="timer-display mono" id="timerDisplay">25:00</div>
+              <p class="timer-label" id="timerStatusLabel">Ready for a focused MBBS study block</p>
+              <div class="timer-actions">
+                <button type="button" class="btn btn-primary" id="timerStartBtn">Start Focus</button>
+                <button type="button" class="btn btn-secondary" id="timerResetBtn">Reset</button>
+                <button type="button" class="btn btn-ghost" id="logSessionBtn">+ Log 25m</button>
+              </div>
+              <div class="divider"></div>
+              <div class="goal-editor">
+                <label for="goalMinutesInput">Daily target (minutes)</label>
+                <input type="number" id="goalMinutesInput" min="15" max="720" step="15" value="120" class="compact-input num-input" />
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>MBBS Core Syllabus Checklist</h2>
+                <span class="mono panel-note" id="syllabusProgressText">0 / 0 done</span>
+              </div>
+              <div class="syllabus-list" id="syllabusList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Search Modal -->
+  <dialog id="searchDialog" closedby="any" aria-labelledby="searchDialogTitle" class="modal-dialog search-dialog">
+    <div class="dialog-head">
+      <h1 id="searchDialogTitle" class="dialog-title">Quick Search</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close search">✕</button></form>
+    </div>
+    <div class="search-modal-input-wrap">
+      <label for="globalSearchInput" class="sr-only">Search across MedHub AI</label>
+      <input type="search" id="globalSearchInput" autofocus placeholder="Search anatomy structures, resources, flashcards, MCQs, mnemonics…" />
+    </div>
+    <div class="search-results" id="globalSearchResults"></div>
+  </dialog>
+
+  <!-- Settings & Gemini API Key Modal -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsDialogTitle" class="modal-dialog">
+    <div class="dialog-head">
+      <h1 id="settingsDialogTitle" class="dialog-title">Settings &amp; AI Configuration</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close settings">✕</button></form>
+    </div>
+    <div class="dialog-body">
+      <div class="field-group">
+        <label for="themeSelect">Appearance</label>
+        <select id="themeSelect" class="full-input">
+          <option value="system">Match system setting</option>
+          <option value="light">Light (Atlas Ivory)</option>
+          <option value="dark">Dark (Surgical Slate)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="geminiKeyInput">Gemini API Key (Optional — for live AI chat)</label>
+        <input type="password" id="geminiKeyInput" class="full-input mono" placeholder="AIza…" autocomplete="off" />
+        <p class="field-help">Stored only in your browser's localStorage and sent directly to Google's Gemini API when you ask a question. Without a key, the built-in Offline MBBS Engine handles common topics automatically.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="geminiModelSelect">Gemini Model</label>
+        <select id="geminiModelSelect" class="full-input">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Fast &amp; Recommended)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+        </select>
+      </div>
+
+      <div class="dialog-footer-row">
+        <button type="button" class="btn btn-ghost danger-text" id="clearDataBtn">Reset Saved Data</button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="clearKeyBtn">Clear Key</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add Resource / Note Modal -->
+  <dialog id="addResourceDialog" closedby="any" aria-labelledby="addResourceTitle" class="modal-dialog">
+    <div class="dialog-head">
+      <h1 id="addResourceTitle" class="dialog-title">Save Resource or Study Note</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close modal">✕</button></form>
+    </div>
+    <form id="addResourceForm" class="dialog-body">
+      <div class="field-group">
+        <label for="resTitle">Title</label>
+        <input type="text" id="resTitle" required class="full-input" placeholder="e.g. Brachial Plexus Notes / Lecture Video" />
+      </div>
+      <div class="form-row-2">
+        <div class="field-group">
+          <label for="resPhase">MBBS Phase</label>
+          <select id="resPhase" class="full-input">
+            <option value="1st Year">1st Year (Pre-Clinical)</option>
+            <option value="2nd Year">2nd Year (Para-Clinical)</option>
+            <option value="Clinical">3rd &amp; Final Clinical</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="resSubject">Subject</label>
+          <input type="text" id="resSubject" required class="full-input" placeholder="Anatomy, Pharma, Medicine…" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="resUrl">Link URL (optional for pure notes)</label>
+        <input type="url" id="resUrl" class="full-input" placeholder="https://…" />
+      </div>
+      <div class="field-group">
+        <label for="resNote">Summary / Personal Notes</label>
+        <textarea id="resNote" rows="3" class="full-input" placeholder="Write key points, page numbers, or exam reminders…"></textarea>
+      </div>
+      <div class="dialog-footer-row right">
+        <button type="submit" class="btn btn-primary">Save to My Vault</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add Flashcard Modal -->
+  <dialog id="addCardDialog" closedby="any" aria-labelledby="addCardTitle" class="modal-dialog">
+    <div class="dialog-head">
+      <h1 id="addCardTitle" class="dialog-title">Create Custom Flashcard</h1>
+      <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close modal">✕</button></form>
+    </div>
+    <form id="addCardForm" class="dialog-body">
+      <div class="field-group">
+        <label for="cardSubjectInput">Subject</label>
+        <input type="text" id="cardSubjectInput" required class="full-input" placeholder="Anatomy, Physiology, Pathology…" />
+      </div>
+      <div class="field-group">
+        <label for="cardFrontInput">Question (Front)</label>
+        <textarea id="cardFrontInput" required rows="2" class="full-input" placeholder="What nerve supplies the serratus anterior?"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="cardBackInput">Answer (Back)</label>
+        <textarea id="cardBackInput" required rows="2" class="full-input" placeholder="Long thoracic nerve (C5, C6, C7)"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="cardPearlInput">High-Yield Pearl (optional)</label>
+        <input type="text" id="cardPearlInput" class="full-input" placeholder="Injury causes winging of scapula" />
+      </div>
+      <div class="dialog-footer-row right">
+        <button type="submit" class="btn btn-primary">Add Flashcard</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

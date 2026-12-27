@@ -1,0 +1,16 @@
+{
+  "name": "MedHub AI — MBBS Study Hub",
+  "short_name": "MedHub AI",
+  "description": "Local MBBS study workspace with AI medical tutor, interactive human anatomy diagrams, resources, flashcards, and MCQs.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F6F4EF",
+  "theme_color": "#0D5C63",
+  "icons": [
+    {
+      "src": "assets/heart.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg"
+    }
+  ]
+}
